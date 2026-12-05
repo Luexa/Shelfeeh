@@ -1,0 +1,11 @@
+name: shelfeeh
+description: "${description}"
+version: "${version}"
+
+main: sh.lue.shelfeeh.Shelfeeh
+api-version: "1.21.11"
+load: POSTWORLD
+
+authors: [Lue]
+
+folia-supported: true
