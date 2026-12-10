@@ -13,17 +13,28 @@ dependencies {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
 
 tasks {
     runServer {
         minecraftVersion("1.21.11")
         jvmArgs("-Xms2G", "-Xmx2G", "-Dcom.mojang.eula.agree=true")
+        downloadPlugins {
+            hangar("ViaVersion", "5.12.3")
+        }
+    }
+
+    runPaper.folia.registerTask {
+        minecraftVersion("1.21.11")
+        jvmArgs("-Xms2G", "-Xmx2G", "-Dcom.mojang.eula.agree=true")
+        downloadPlugins {
+            hangar("ViaVersion", "5.12.3")
+        }
     }
 
     processResources {
-        val props = mapOf("version" to version, "description" to description)
+        val props = mapOf("version" to project.version, "description" to project.description)
         filesMatching("plugin.yml") {
             expand(props)
         }
