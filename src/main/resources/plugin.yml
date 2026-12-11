@@ -1,6 +1,6 @@
 name: Shelfeeh
 description: "${description}"
-version: "${version}"
+version: "0.1.1"
 
 main: sh.lue.shelfeeh.Shelfeeh
 api-version: "1.21.11"

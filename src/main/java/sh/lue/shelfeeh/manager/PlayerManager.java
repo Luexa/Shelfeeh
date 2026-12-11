@@ -9,7 +9,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.Style;
 import org.bukkit.Color;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -35,7 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerManager {
     private static final PlayerManager instance = new PlayerManager();
-    private final Map<UUID, DisplayTuple> displayForPlayers = new ConcurrentHashMap<>();
+    private final Map<UUID, DisplayState> displayForPlayers = new ConcurrentHashMap<>();
 
     private PlayerManager() {}
 
@@ -64,7 +63,7 @@ public class PlayerManager {
         }
         final Location blockLocation = targetedBlock.getLocation();
         final int slot = getSlot(targetedPos, targetedBlock, targetedFace);
-        DisplayTuple display = displayForPlayers.get(player.getUniqueId());
+        DisplayState display = displayForPlayers.get(player.getUniqueId());
         if (display != null && (!display.location.equals(blockLocation) || display.slot != slot || display.face != targetedFace)) {
             removeDisplay(player);
             display = null;
@@ -163,7 +162,7 @@ public class PlayerManager {
                 }
         );
         player.showEntity(Shelfeeh.getInstance(), entity);
-        display = new DisplayTuple(entity, blockLocation, slot, targetedFace);
+        display = new DisplayState(entity, blockLocation, slot, targetedFace);
         displayForPlayers.put(player.getUniqueId(), display);
     }
 
@@ -202,11 +201,11 @@ public class PlayerManager {
 
     private void removeDisplay(@NotNull Player player) {
         final UUID uuid = player.getUniqueId();
-        final DisplayTuple display = displayForPlayers.remove(uuid);
+        final DisplayState display = displayForPlayers.remove(uuid);
         if (display == null) {
             return;
         }
-        final Entity displayEntity = display.display;
+        final Entity displayEntity = display.entity;
         final Shelfeeh shelfeeh = Shelfeeh.getInstance();
         player.hideEntity(shelfeeh, displayEntity);
         displayEntity.getScheduler().run(
@@ -216,5 +215,5 @@ public class PlayerManager {
         );
     }
 
-    private record DisplayTuple(@NotNull Entity display, @NotNull Location location, int slot, @NotNull BlockFace face) {}
+    private record DisplayState(@NotNull Entity entity, @NotNull Location location, int slot, @NotNull BlockFace face) {}
 }
