@@ -1,6 +1,7 @@
 name: Shelfeeh
 description: "${description}"
-version: "0.1.1"
+version: "0.1.2"
+website: "https://github.com/Luexa/Shelfeeh"
 
 main: sh.lue.shelfeeh.Shelfeeh
 api-version: "1.21.11"

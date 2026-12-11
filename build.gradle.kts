@@ -20,17 +20,11 @@ tasks {
     runServer {
         minecraftVersion("1.21.11")
         jvmArgs("-Xms2G", "-Xmx2G", "-Dcom.mojang.eula.agree=true")
-        downloadPlugins {
-            hangar("ViaVersion", "5.12.3")
-        }
     }
 
     runPaper.folia.registerTask {
         minecraftVersion("1.21.11")
         jvmArgs("-Xms2G", "-Xmx2G", "-Dcom.mojang.eula.agree=true")
-        downloadPlugins {
-            hangar("ViaVersion", "5.12.3")
-        }
     }
 
     processResources {
