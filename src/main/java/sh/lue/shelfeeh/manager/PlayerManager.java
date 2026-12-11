@@ -3,6 +3,7 @@ package sh.lue.shelfeeh.manager;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.ItemEnchantments;
 import io.papermc.paper.datacomponent.item.WrittenBookContent;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -33,8 +34,10 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerManager {
+    private static final int maxInactiveTicks = 40;
     private static final PlayerManager instance = new PlayerManager();
     private final Map<UUID, DisplayState> displayForPlayers = new ConcurrentHashMap<>();
+    private final Map<UUID, ActivePlayer> activePlayers = new ConcurrentHashMap<>();
 
     private PlayerManager() {}
 
@@ -43,7 +46,34 @@ public class PlayerManager {
         return instance;
     }
 
-    public void render(@NotNull Player player) {
+    public void register(@NotNull Player player) {
+        final UUID playerUuid = player.getUniqueId();
+        final ActivePlayer activePlayer = activePlayers.get(playerUuid);
+        if (activePlayer != null) {
+            activePlayer.inactiveTicks = 0;
+            return;
+        }
+        final Shelfeeh shelfeeh = Shelfeeh.getInstance();
+        final ScheduledTask scheduledTask = player.getScheduler().runAtFixedRate(
+                shelfeeh,
+                task -> render(player),
+                () -> {},
+                1L,
+                1L
+        );
+        if (scheduledTask != null) {
+            activePlayers.put(playerUuid, new ActivePlayer(scheduledTask));
+        }
+    }
+
+    private void render(@NotNull Player player) {
+        final ActivePlayer activePlayer = activePlayers.get(player.getUniqueId());
+        if (activePlayer == null || activePlayer.inactiveTicks > maxInactiveTicks) {
+            deregister(player);
+            return;
+        }
+        activePlayer.inactiveTicks += 1;
+
         final RayTraceResult rayTrace = player.rayTraceBlocks(4.0);
         final Block targetedBlock = rayTrace == null ? null : rayTrace.getHitBlock();
         final BlockFace targetedFace = targetedBlock == null ? null : rayTrace.getHitBlockFace();
@@ -57,6 +87,7 @@ public class PlayerManager {
             removeDisplay(player);
             return;
         }
+        activePlayer.inactiveTicks = 0;
         if (((org.bukkit.block.data.type.ChiseledBookshelf)bookshelf.getBlockData()).getFacing() != targetedFace) {
             removeDisplay(player);
             return;
@@ -197,6 +228,10 @@ public class PlayerManager {
 
     public void deregister(@NotNull Player player) {
         removeDisplay(player);
+        final ActivePlayer activePlayer = activePlayers.remove(player.getUniqueId());
+        if (activePlayer != null) {
+            activePlayer.task.cancel();
+        }
     }
 
     private void removeDisplay(@NotNull Player player) {
@@ -216,4 +251,15 @@ public class PlayerManager {
     }
 
     private record DisplayState(@NotNull Entity entity, @NotNull Location location, int slot, @NotNull BlockFace face) {}
+
+    private static class ActivePlayer {
+        @NotNull
+        private final ScheduledTask task;
+        private int inactiveTicks;
+
+        private ActivePlayer(@NotNull ScheduledTask task) {
+            this.task = task;
+            this.inactiveTicks = 0;
+        }
+    }
 }
