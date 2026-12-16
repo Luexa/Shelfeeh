@@ -1,6 +1,6 @@
 package sh.lue.shelfeeh.listener;
 
-import org.bukkit.block.ChiseledBookshelf;
+import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockDamageEvent;
@@ -11,7 +11,7 @@ import sh.lue.shelfeeh.manager.PlayerManager;
 public class PlayerListener implements Listener {
     @EventHandler
     public void onHit(@NotNull BlockDamageEvent event) {
-        if (event.getBlock().getState() instanceof ChiseledBookshelf) {
+        if (event.getBlock().getType() == Material.CHISELED_BOOKSHELF) {
             PlayerManager.getInstance().register(event.getPlayer());
         }
     }
